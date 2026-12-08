@@ -5,7 +5,7 @@
 - Started: December 2026
 - Status: In development
 - Portfolio: Professional Portfolio 2026–2027
-- Current phase: Foundation documentation correction; next phase is requirements and dimensional modeling.
+- Current phase: Phase 2 — design validation passed; design milestone commit and push pending.
 
 ## Business Objective
 
@@ -52,6 +52,7 @@ https://github.com/rahulm7-code/sql-business-analysis
 - Remote: https://github.com/rahulm7-code/enterprise-bi-cloud-analytics
 - Branch: main (tracks origin/main)
 - Initial commit and push: Verified (`730ad39`)
+- Foundation documentation correction: Verified (`5cadbd5`); remote Markdown inspected and local working tree clean at that milestone.
 
 ## Proposed Warehouse Schemas
 
@@ -60,7 +61,7 @@ https://github.com/rahulm7-code/sql-business-analysis
 - `audit`: ETL execution tracking
 - `dq`: Data quality and reconciliation
 
-Proposed facts: `fact_order` (order grain), `fact_order_item` (item grain), `fact_payment` (payment-record grain). Detailed dimensions, columns and relationships remain pending.
+Proposed facts: `fact_order` (order grain), `fact_order_item` (item grain), `fact_payment` (payment-record grain). Six dimensions and the three fact grains are defined in `docs/dimensional_model.md`; exact initial column contracts are in `docs/source_to_target_mapping.md`. The logical diagram shows 12 primary purchase-date and other dimension relationships; physical constraints and any additional date roles remain pending.
 
 ## Verified Source Baseline
 
@@ -83,6 +84,21 @@ Proposed facts: `fact_order` (order grain), `fact_order_item` (item grain), `fac
 - Delivered freight value: 2198275.64
 - Variance from original project: 0% for these three KPIs
 
+## Verified Design Validation
+
+- Local execution: `sqlcmd -S .\SQLEXPRESS -E -C -d OlistBusinessAnalysis -b -i tests\validate_source_design.sql -W`.
+- Source metadata: 54 expected columns, 54 actual columns, 0 differences.
+- Business key checks: all 10 tested key groups have zero duplicates.
+- Required source relationships: all six have zero orphan rows.
+- Customer records: 99,441; distinct stable customer identities: 96,096.
+- Purchase timestamps: 2016-09-04 21:15:19 through 2018-10-17 17:30:18.
+- Calendar coverage: 2016-01-01 through 2020-12-31 inclusive (1,827 dates); latest shipping limit is 2020-04-09. Retain and investigate outlying dates in DQ, without changing source data.
+- Review cardinality: 99,224 source review rows, 98,673 orders with reviews, 551 additional reviews excluded by latest-review selection at order grain. All reviews remain in source/staging.
+- Payment types: boleto 19,784; credit_card 76,795; debit_card 1,529; not_defined 3; voucher 5,775. Unknown payment member reserved separately.
+- Order statuses: approved 2; canceled 625; created 5; delivered 96,478; invoiced 314; processing 301; shipped 1,107; unavailable 609.
+- SQL validation reported PASS; aggregate null warning is expected for optional timestamps.
+- Design artifacts exist locally; Mermaid visual rendering and physical warehouse/ETL acceptance tests are pending.
+
 ## Progress
 
 - [x] Development environment verification
@@ -100,9 +116,13 @@ Proposed facts: `fact_order` (order grain), `fact_order_item` (item grain), `fac
 - [x] Virtual environment and dependencies
 - [x] Source connectivity from virtual environment
 - [x] Initial commit and push
-- [ ] Corrected README and checkpoint publication verified
-- [ ] Business and technical requirements
-- [ ] Dimensional model
+- [x] Corrected README and checkpoint publication verified
+- [x] Business and technical requirements defined
+- [x] Dimensional model defined
+- [x] Logical schema diagram prepared
+- [x] Source-to-target mapping defined
+- [x] Local source design validation passed
+- [ ] Phase 2 design milestone commit and push verified
 - [ ] Data warehouse implementation
 - [ ] ETL implementation
 - [ ] Data quality automation
@@ -115,7 +135,7 @@ Proposed facts: `fact_order` (order grain), `fact_order_item` (item grain), `fac
 
 ## Next Step
 
-Verify the corrected Markdown documents locally and on GitHub. Once verified, mark the documentation correction complete and begin Phase 2: business and technical requirements, followed by dimensional modeling. No target database or warehouse tables have been created yet.
+Stage and commit the Phase 2 design artifacts, source validation script and this checkpoint; push to origin/main and verify a clean working tree. Then begin Phase 3, Step 3.1: create `OlistEnterpriseDW` and its `stg`, `dw`, `audit` and `dq` schemas using a guarded, repeatable `sql/01_create_warehouse.sql` script. No target database or warehouse tables have been created yet. Cloud access remains unverified.
 
 ## Working Method
 

@@ -1,0 +1,86 @@
+erDiagram
+    DIM_DATE ||--o{ FACT_ORDER : purchase_date
+    DIM_DATE ||--o{ FACT_ORDER_ITEM : purchase_date
+    DIM_DATE ||--o{ FACT_PAYMENT : purchase_date
+    DIM_CUSTOMER ||--o{ FACT_ORDER : customer
+    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEM : customer
+    DIM_CUSTOMER ||--o{ FACT_PAYMENT : customer
+    DIM_ORDER_STATUS ||--o{ FACT_ORDER : status
+    DIM_ORDER_STATUS ||--o{ FACT_ORDER_ITEM : status
+    DIM_ORDER_STATUS ||--o{ FACT_PAYMENT : status
+    DIM_PRODUCT ||--o{ FACT_ORDER_ITEM : product
+    DIM_SELLER ||--o{ FACT_ORDER_ITEM : seller
+    DIM_PAYMENT_METHOD ||--o{ FACT_PAYMENT : method
+
+    DIM_DATE {
+        int date_key PK
+        date calendar_date UK
+        int calendar_year
+        int calendar_quarter
+        int month_number
+        int year_month_key
+    }
+    DIM_CUSTOMER {
+        int customer_key PK
+        varchar customer_id UK
+        varchar customer_unique_id
+        int customer_zip_code_prefix
+        varchar customer_city
+        char customer_state
+    }
+    DIM_ORDER_STATUS {
+        int order_status_key PK
+        varchar order_status UK
+    }
+    DIM_PRODUCT {
+        int product_key PK
+        varchar product_id UK
+        varchar product_category_name
+        varchar product_category_name_english
+    }
+    DIM_SELLER {
+        int seller_key PK
+        varchar seller_id UK
+        int seller_zip_code_prefix
+        varchar seller_city
+        char seller_state
+    }
+    DIM_PAYMENT_METHOD {
+        int payment_method_key PK
+        varchar payment_type UK
+        varchar payment_method_label
+    }
+    FACT_ORDER {
+        varchar order_id PK
+        int purchase_date_key FK
+        int customer_key FK
+        int order_status_key FK
+        int delivery_days
+        int days_vs_estimate
+        bit on_time_flag
+        varchar delivery_segment
+        tinyint latest_review_score
+        bit any_shipping_limit_breach
+    }
+    FACT_ORDER_ITEM {
+        varchar order_id PK
+        int order_item_id PK
+        int purchase_date_key FK
+        int customer_key FK
+        int order_status_key FK
+        int product_key FK
+        int seller_key FK
+        decimal price
+        decimal freight_value
+        bit shipping_limit_breach_flag
+    }
+    FACT_PAYMENT {
+        varchar order_id PK
+        int payment_sequential PK
+        int purchase_date_key FK
+        int customer_key FK
+        int order_status_key FK
+        int payment_method_key FK
+        int payment_installments
+        decimal payment_value
+    }
