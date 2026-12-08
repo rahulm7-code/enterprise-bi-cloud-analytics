@@ -6,7 +6,7 @@ An enterprise analytics portfolio project extending relational business analysis
 
 ## Project Status
 
-**In development.** The development environment, source connectivity, source baseline, initial architecture and dependency setup are verified. The initial repository has been published. Warehouse implementation, ETL pipelines, Power BI reporting and cloud deployment remain planned.
+**In development — physical warehouse implemented.** The foundation, requirements, dimensional model, source mapping and local physical warehouse acceptance are complete. The warehouse contains 22 tables and has passed eight behavioral tests. Only calendar and reserved dimension records have been seeded; business data loading, ETL automation, Power BI reporting and conditional cloud implementation remain pending.
 
 ## Project Background & Progression
 
@@ -57,9 +57,9 @@ flowchart TD
 
 ## Database Architecture
 
-Source: `OlistBusinessAnalysis` (existing, read-only access for this project).
+Source: `OlistBusinessAnalysis` (existing; this project uses read-only operations, not a separately enforced read-only login).
 
-Target: `OlistEnterpriseDW` (planned).
+Target: `OlistEnterpriseDW` (implemented and online on local SQL Server Express).
 
 | Schema | Responsibility |
 | --- | --- |
@@ -68,7 +68,7 @@ Target: `OlistEnterpriseDW` (planned).
 | `audit` | ETL execution and processing history |
 | `dq` | Data quality and reconciliation results |
 
-### Proposed Fact Tables
+### Implemented Fact Tables
 
 | Fact table | Analytical grain |
 | --- | --- |
@@ -77,6 +77,22 @@ Target: `OlistEnterpriseDW` (planned).
 | `fact_payment` | One row per payment record |
 
 Separate analytical grains prevent duplication of financial and operational measures across one-to-many relationships. Existing customer identity, review selection, geographic aggregation and KPI definitions will be preserved.
+
+## Physical Warehouse and Acceptance Results
+
+| Schema | Tables | Columns |
+| --- | ---: | ---: |
+| `stg` | 9 | 54 |
+| `dw` | 9 | 76 |
+| `audit` | 2 | 19 |
+| `dq` | 2 | 19 |
+| **Total** | **22** | **168** |
+
+Local pre-ETL validation passed: 13 primary keys, 15 trusted non-cascading foreign keys, 11 trusted check constraints and 8/8 behavioral tests. The date dimension covers 2016-01-01 through 2020-12-31 (1,827 dates). A single reserved unknown payment-method member uses key 0. Synthetic test records were rolled back; the final total remained 1,828 seed rows. Business facts and source landing tables remain empty.
+
+The audit schema contains `etl_run` and `etl_task`. The data quality schema contains `data_quality_issue` and `reconciliation_result`, with persisted computed variance and pass/fail results. Actual pipeline logging and DQ detection are not yet implemented.
+
+Design artifacts: [requirements](docs/requirements.md), [dimensional model](docs/dimensional_model.md), [source-to-target mapping](docs/source_to_target_mapping.md) and [Mermaid relationship diagram](diagrams/star_schema.mmd). These documents represent the Phase 2 design baseline. Source validation: [validate_source_design.sql](tests/validate_source_design.sql); warehouse acceptance: [validate_warehouse.sql](tests/validate_warehouse.sql).
 
 ## Verified Source Data Baseline
 
@@ -143,7 +159,23 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-The source database can be reproduced using the original [SQL Business Analysis repository](https://github.com/rahulm7-code/sql-business-analysis). Additional warehouse and pipeline setup instructions will be documented as implementation progresses.
+The source database can be reproduced using the original [SQL Business Analysis repository](https://github.com/rahulm7-code/sql-business-analysis).
+
+### Warehouse Setup (Windows CMD)
+
+Run the following in repository root using a local SQL Server Express instance and Windows authentication. `-b` makes sqlcmd return a failure code on SQL errors; stop on any failure. `-C` trusts the local server certificate for development only. Change the instance name if needed.
+
+```cmd
+sqlcmd -S .\SQLEXPRESS -E -C -d master -b -i sql\01_create_warehouse.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i sql\02_create_staging.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i sql\03_create_dimensions.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i sql\04_create_facts.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i sql\05_create_audit_dq.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i sql\06_seed_dimensions.sql -W
+sqlcmd -S .\SQLEXPRESS -E -C -d OlistEnterpriseDW -b -i tests\validate_warehouse.sql -W
+```
+
+The final validation is intentionally for a freshly initialized, **pre-ETL** warehouse only. It uses rollback-protected synthetic tests; identity counters may advance. Post-load reconciliation and ETL execution instructions will be added in Phase 4.
 
 ## Planned Repository Structure
 
@@ -174,9 +206,10 @@ Empty directories are not tracked by Git and will appear as implementation files
 - [x] Initial architecture definition
 - [x] Python dependency management
 - [x] Initial repository publication
-- [ ] Business and technical requirements
-- [ ] Dimensional data modeling
-- [ ] Enterprise data warehouse implementation
+- [x] Business and technical requirements
+- [x] Dimensional data modeling
+- [x] Enterprise data warehouse implementation
+- [x] Pre-ETL physical warehouse acceptance (8/8 behavioral tests)
 - [ ] ETL pipeline development
 - [ ] Data quality and reconciliation automation
 - [ ] Incremental loading simulation
