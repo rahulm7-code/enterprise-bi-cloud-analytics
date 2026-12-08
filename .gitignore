@@ -1,0 +1,49 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+config/settings.local.json
+
+# Local datasets and generated outputs
+data/*
+!data/README.md
+
+# Database files and backups
+*.bak
+*.mdf
+*.ldf
+
+# ETL execution logs
+logs/
+*.log
+
+# Power BI temporary files
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
