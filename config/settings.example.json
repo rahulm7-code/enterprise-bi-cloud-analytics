@@ -1,0 +1,9 @@
+{
+  "server": ".\\SQLEXPRESS",
+  "driver": "ODBC Driver 18 for SQL Server",
+  "source_database": "OlistBusinessAnalysis",
+  "target_database": "OlistEnterpriseDW",
+  "trust_server_certificate": true,
+  "login_timeout_seconds": 5,
+  "batch_size": 2000
+}
